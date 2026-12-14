@@ -8,43 +8,20 @@ import "./slide2.css";
 const LEDE =
   "I'm an Informatics student who started out building Laravel backends. Now I build AI agents, bots, and automation pipelines that do real work on their own.";
 
-// Kartu: nama + 1 kalimat tentang apa yang SUDAH dibangun dengan teknologi itu
-// (bukan definisi teknologinya). Teks tampil -> bahasa Inggris.
-type StackItem = [name: string, built: string];
-
-const LANGUAGES: StackItem[] = [
-  ["Laravel", "Built AlTrack, a gym workout tracker, and POS and e-commerce apps during my ERP internship."],
-  ["PHP", "Wrote the backend of an e-commerce site, including payment integration and inventory."],
-  ["MySQL", "Designed the databases behind AlTrack and the POS and e-commerce systems I worked on."],
-  ["Python", "Wrote automation scripts and AI chatbot integrations that plug into ERP systems."],
-  ["Tailwind CSS", "Styled the interfaces of my Laravel web apps."],
-  ["JavaScript", "Added the interactive parts of my Laravel web apps."],
-  ["TypeScript", "Built this portfolio in Next.js, from the WebGL hero to the Supabase-backed likes."],
-];
-
-const AI_STACK: StackItem[] = [
-  ["Claude Code", "My daily agentic coding partner for building features and reviewing code."],
-  ["Hermes Agent", "Runs Piter, my personal AI agent with a web dashboard, Telegram bots, and voice."],
-  ["n8n", "Built workflow automations and AI chatbots, some wired into ERP systems."],
-  ["DeepSeek API", "Writes the scripts for my automated short-video pipeline."],
-  ["Remotion", "Renders those videos from code before they auto-post to TikTok, IG, and YouTube."],
-  ["Supabase", "Stores this site's projects, certificates, anonymous views, and likes."],
-  ["Vercel", "Hosts this portfolio and deploys it automatically from GitHub."],
-];
+// Deretan chip sederhana: nama saja, tanpa deskripsi/kartu (urutan sengaja).
+const LANGUAGES = ["Laravel", "PHP", "MySQL", "Python", "Tailwind CSS", "JavaScript", "TypeScript"];
+const AI_STACK = ["Claude Code", "Hermes Agent", "n8n", "DeepSeek API", "Remotion", "Supabase", "Vercel"];
 
 // Stat "Projects shipped" baru tampil kalau proyeknya sudah cukup banyak
 const MIN_PROJECTS_FOR_STAT = 4;
 
-function StackSection({ id, title, items }: { id: string; title: string; items: StackItem[] }) {
+function StackSection({ id, title, items }: { id: string; title: string; items: string[] }) {
   return (
     <section className="s2-group" aria-labelledby={id}>
       <h3 id={id} className="s2-label">{title}</h3>
-      <ul className="s2-cards">
-        {items.map(([name, built]) => (
-          <li key={name} className="s2-card">
-            <strong>{name}</strong>
-            <span>{built}</span>
-          </li>
+      <ul className="s2-chips">
+        {items.map((name) => (
+          <li key={name} className="s2-chip">{name}</li>
         ))}
       </ul>
     </section>
