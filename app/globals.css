@@ -85,6 +85,52 @@ h1 span {
 }
 
 
+/* Tombol kecil di bawah caption hero (GitHub, Download CV) */
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    pointer-events: auto;
+}
+
+.hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px 7px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(8, 8, 10, .55);
+    backdrop-filter: blur(4px);
+    color: var(--ink);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-decoration: none;
+    transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.hero-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+}
+
+.hero-btn:hover,
+.hero-btn:focus-visible {
+    border-color: rgba(244, 244, 246, .45);
+    background: rgba(244, 244, 246, .08);
+    transform: translateY(-1px);
+}
+
+.hero-btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+
+
 /* Penghitung pengunjung (Supabase).
    Selalu ada di layout tapi transparan sampai data tiba, supaya hero tidak bergeser.
    Kalau Supabase gagal, elemen ini tetap tak terlihat. */
@@ -454,6 +500,13 @@ h1 span {
     .lede {
         margin-top: 1rem;
         font-size: 17px;
+    }
+    .hero-actions {
+        margin-top: 22px;
+    }
+    .hero-btn {
+        font-size: .85rem;
+        padding: 8px 16px 8px 12px;
     }
     .stage {
         left: auto;

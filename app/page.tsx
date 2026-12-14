@@ -611,7 +611,7 @@ export default function Home() {
 
       <main className="hero" id="hero-section">
         <div className="copy">
-          <p className="subtitle">HELLO WORLD, im Software Engineer</p>
+          <p className="subtitle">Hello World, I&apos;m a Software Engineer — AI Automation</p>
           <h1 style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1, marginBottom: '16px' }}>
             <span>M.Einstein</span>
             <span>Yudhistira</span>
@@ -619,45 +619,61 @@ export default function Home() {
           <div style={{ fontSize: '1.4rem', fontWeight: 600, marginBottom: '16px', opacity: 0.9 }}>
             A.K.A ALBERTICHAL
           </div>
-          <p className="lede">Build robust web apps from the database core to the frontend interface</p>
+          <p className="lede">I build AI agents and automation pipelines that turn ideas into working products.</p>
+          {/* Tombol kecil di bawah caption. .copy pointer-events: none, jadi tombol
+              ini menyalakan pointer-events sendiri (lihat .hero-actions di globals.css) */}
+          <div className="hero-actions">
+            <a className="hero-btn" href="https://github.com/Albertichal" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.09.65-.2.65-.46v-1.6c-2.64.57-3.2-1.27-3.2-1.27-.43-1.1-1.06-1.4-1.06-1.4-.86-.59.07-.58.07-.58.95.07 1.45.98 1.45.98.85 1.45 2.22 1.03 2.76.79.09-.62.33-1.03.6-1.27-2.1-.24-4.32-1.05-4.32-4.68 0-1.03.37-1.88.98-2.54-.1-.24-.43-1.2.09-2.5 0 0 .8-.26 2.6.97a9 9 0 0 1 4.74 0c1.8-1.23 2.6-.97 2.6-.97.52 1.3.19 2.26.1 2.5.6.66.97 1.5.97 2.54 0 3.64-2.22 4.44-4.33 4.67.34.3.64.88.64 1.77v2.63c0 .26.17.55.66.46A9.5 9.5 0 0 0 12 2.5Z" />
+              </svg>
+              GitHub
+            </a>
+            <a className="hero-btn" href="/assets/cv-einstein.pdf" download="Einstein-Yudhistira-CV.pdf">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Download CV
+            </a>
+          </div>
         </div>
 
-        <div className="interactive-corner c-tr" title="Tarik dan geser aku!">
+        <div className="interactive-corner c-tr" title="Drag me!">
           <div className="cw" style={{ '--dur': '2s', '--del': '0s', '--dir': 'normal', '--wr': '0deg', '--sx': '52%', '--sy': '50%', '--rot': '0deg' } as React.CSSProperties}>
             <div className="cw-web"></div>
             <div className="cw-spider"></div>
           </div>
         </div>
 
-        <div className="interactive-corner c-mr" title="Tarik dan geser aku!">
+        <div className="interactive-corner c-mr" title="Drag me!">
           <div className="cw" style={{ '--dur': '3s', '--del': '-.5s', '--dir': 'reverse', '--wr': '10deg', '--sx': '50%', '--sy': '50%', '--rot': '-160deg' } as React.CSSProperties}>
             <div className="cw-web"></div>
             <div className="cw-spider"></div>
           </div>
         </div>
 
-        <div className="interactive-corner c-ml" title="Tarik dan geser aku!">
+        <div className="interactive-corner c-ml" title="Drag me!">
           <div className="cw" style={{ '--dur': '2s', '--del': '-3s', '--dir': 'normal', '--wr': '30deg', '--sx': '50%', '--sy': '50%', '--rot': '25deg', '--ss': '34%' } as React.CSSProperties}>
             <div className="cw-web"></div>
             <div className="cw-spider"></div>
           </div>
         </div>
 
-        <div className="interactive-corner c-bl" title="Tarik dan geser aku!">
+        <div className="interactive-corner c-bl" title="Drag me!">
           <div className="cw" style={{ '--dur': '6.2s', '--del': '-1s', '--dir': 'reverse', '--wr': '-15deg', '--sx': '48%', '--sy': '52%', '--rot': '-35deg' } as React.CSSProperties}>
             <div className="cw-web"></div>
             <div className="cw-spider"></div>
           </div>
         </div>
 
-        <div className="interactive-corner c-br" title="Tarik dan geser aku!">
+        <div className="interactive-corner c-br" title="Drag me!">
           <div className="cw" style={{ '--dur': '5.5s', '--del': '-2s', '--dir': 'reverse', '--wr': '20deg', '--sx': '50%', '--sy': '50%', '--rot': '180deg' } as React.CSSProperties}>
             <div className="cw-web"></div>
             <div className="cw-spider"></div>
           </div>
         </div>
 
-        <div className="stage" id="stage" role="button" tabIndex={0} aria-label="Ganti antara foto bertopeng dan foto wajah">
+        <div className="stage" id="stage" role="button" tabIndex={0} aria-label="Toggle between the masked and unmasked portrait">
           <svg className="web" id="bgWeb" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
           <canvas id="gl"></canvas>
           <img className="fb face" id="fbFace" alt="" />
