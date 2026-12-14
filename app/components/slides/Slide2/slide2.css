@@ -68,7 +68,12 @@
 }
 
 .s2-main {
-    max-width: 34rem;
+    /* lebar dibatasi supaya kartu tidak menimpa gambar Spider-Man di kanan */
+    max-width: 52rem;
+}
+
+.s2-lede {
+    max-width: 36rem;
 }
 
 
@@ -106,71 +111,50 @@
     opacity: 0.55;
 }
 
-.s2-skills {
+/* Kelompok kartu: "Languages & Frameworks" dan "AI Stack" (desain sama) */
+
+.s2-group+.s2-group {
+    margin-top: 6px;
+}
+
+.s2-cards {
     list-style: none;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
 }
 
-.s2-skills li {
-    padding: 0.4em 0.75em;
+.s2-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px 11px;
     border: 1px solid var(--line);
-    background: rgba(16, 16, 16, 0.55);
-    font-size: 0.8rem;
-    font-weight: 600;
+    background: rgba(16, 16, 16, 0.72);
+    backdrop-filter: blur(2px);
 }
 
-.s2-skills b {
-    margin-left: 0.4em;
-    font-weight: 700;
-    opacity: 0.5;
+.s2-card strong {
+    font-size: 0.86rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
 }
+
+.s2-card span {
+    font-size: 0.74rem;
+    line-height: 1.4;
+    opacity: 0.65;
+}
+
+/* Stat "Projects shipped" (hanya tampil kalau proyek >= 4) */
 
 .s2-bottom {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: flex-end;
     gap: 32px;
     margin-top: auto;
     padding-top: 40px;
-}
-
-/* Pembungkus judul "AI stack" + daftar tools */
-
-.s2-stack {
-    flex: 1;
-    max-width: 52rem;
-}
-
-.s2-stack .s2-label {
-    margin-top: 0;
-}
-
-.s2-tools {
-    list-style: none;
-    display: grid;
-    /* 6 item = 3 kolom x 2 baris di desktop */
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 24px;
-}
-
-.s2-tools li {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 12px 0;
-    border-top: 1px solid var(--line);
-}
-
-.s2-tools strong {
-    font-weight: 800;
-    font-size: 1rem;
-}
-
-.s2-tools span {
-    font-size: 0.8rem;
-    opacity: 0.6;
 }
 
 .s2-stats {
@@ -217,14 +201,23 @@
         flex-direction: column;
         align-items: stretch;
     }
-    .s2-stack {
-        max-width: none;
-    }
-    .s2-tools {
+    .s2-cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0 16px;
     }
     .s2-stats {
         min-width: 0;
+    }
+}
+/* HP sangat sempit: satu kolom supaya kalimat kartu tidak terlalu terjepit */
+@media (max-width: 359px) {
+    .s2-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Desktop lebar: 4 kolom (7 kartu = 2 baris) supaya slide muat satu layar */
+@media (min-width: 1200px) {
+    .s2-cards {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
