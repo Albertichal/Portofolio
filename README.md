@@ -1,7 +1,7 @@
 # Portfolio — M. Einstein Yudhistira (a.k.a AlbertIchal)
 
 A Spider-Man themed personal portfolio built with **Next.js (App Router) + TypeScript**.
-It is a single-route, scroll-driven page: five full-screen slides stack on top of each other
+It is a single-route, scroll-driven page: six full-screen slides stack on top of each other
 as you scroll, with a WebGL hero, an anonymous visitor counter, and per-project likes.
 
 Source: [github.com/Albertichal/Portofolio](https://github.com/Albertichal/Portofolio)
@@ -10,13 +10,14 @@ Source: [github.com/Albertichal/Portofolio](https://github.com/Albertichal/Porto
 
 ## Features
 
-- **Stacking slide layout.** One route (`/`), five slides that overlap using `position: sticky`. No carousel, no multi-route.
+- **Stacking slide layout.** One route (`/`), six slides that overlap using `position: sticky`. No carousel, no multi-route.
 - **WebGL hero.** A custom fragment shader dissolves between a masked and an unmasked portrait. Moving the cursor "scratches" through to the previous photo with a shard-shaped trail.
 - **Hit-tested interaction.** Hover, click, and touch effects only react on visible photo pixels, so empty areas stay scrollable on mobile.
 - **Draggable web corners.** Five spider-web corners with spring physics you can grab and fling.
 - **Generated preloader.** The web is drawn from code (SVG stroke animation), not an image.
 - **Burger menu navigation.** Jump to any slide, in either direction.
 - **Anonymous stats.** Page view counter and per-project likes backed by Supabase. No login, no IP or user agent stored.
+- **Data-driven projects and certificates.** Edit `app/data/projects.ts` and `app/data/certificates.ts`; the project count on Slide 2 updates itself.
 - **Reduced motion support.** Honors `prefers-reduced-motion`.
 
 ---
@@ -58,8 +59,8 @@ npm run build
 npm run start
 ```
 
-If the Supabase variables are missing or the requests fail, the site still works: the view
-counter and like counts simply stay hidden.
+If the Supabase variables are missing or the requests fail, the site still works: no client is
+created, and the view counter and like counts simply stay hidden.
 
 ---
 
@@ -69,7 +70,7 @@ counter and like counts simply stay hidden.
 Portofolio/
 ├── app/
 │   ├── layout.tsx                # Root layout: Geist fonts, SEO metadata
-│   ├── page.tsx                  # Route "/": preloader + Hero (slide 1) + renders Slide2–5
+│   ├── page.tsx                  # Route "/": preloader + Hero (slide 1) + renders Slide2–6
 │   ├── globals.css               # Design tokens, reset, Hero + preloader styles
 │   │
 │   ├── components/
@@ -82,11 +83,15 @@ Portofolio/
 │   │   └── slides/
 │   │       ├── Slide2/           # "The Journey So Far": skills, tools, stats
 │   │       ├── Slide3/           # Timeline, 2023–2026
-│   │       ├── Slide4/           # "Selected Work": projects + like buttons
-│   │       └── Slide5/           # "Let's build something": lanyard ID card + contact
+│   │       ├── Slide4/           # "Selected Work": projects + like buttons + case study panel
+│   │       ├── Slide5/           # "Certificates": certificate cards (empty state if none)
+│   │       └── Slide6/           # "Let's build something": lanyard ID card + contact
 │   │                             #   (each folder holds SlideN.tsx + slideN.css)
+│   ├── data/
+│   │   ├── projects.ts           # PROJECTS (Slide 4) — also drives "Projects shipped" on Slide 2
+│   │   └── certificates.ts       # CERTIFICATES (Slide 5); images in public/assets/certificates/
 │   └── lib/
-│       ├── slideUtils.ts         # useFitTitle(): auto-resizes slide titles (Slides 2–5)
+│       ├── slideUtils.ts         # useFitTitle() (auto-sizes slide titles), useMounted()
 │       └── stats.ts              # Supabase client, useStats(), useLikes()
 │
 ├── public/
@@ -111,7 +116,8 @@ Portofolio/
 <div #slide2>         <Slide2 />   (display: contents)
 <div #slide3>         <Slide3 />
 <div #slide4>         <Slide4 />
-<div #slide5>         <Slide5 />
+<div #slide5>         <Slide5 />   (certificates)
+<div #slide6>         <Slide6 />   (contact)
 ```
 
 `page.tsx` is a client component. All hero logic lives in one large `useEffect` in that file:
@@ -174,5 +180,6 @@ visitors with an anonymous UUID stored in `localStorage` (`visitor_id`).
 
 ## Known Notes
 
-- The `Climber` transition currently sits between Slide 2 and Slide 3 only; Slides 4 and 5 do not use it yet.
+- The `Climber` transition currently sits between Slide 2 and Slide 3 only; later slides do not use it yet.
+- Adding a project: see the comment at the top of `app/data/projects.ts`. A new project `id` must also be added to the whitelist in the Supabase `toggle_like` SQL function.
 - No CSS framework: styling is plain CSS only (Tailwind was removed).
