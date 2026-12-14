@@ -1,7 +1,7 @@
 # Portfolio — M. Einstein Yudhistira (a.k.a AlbertIchal)
 
 A Spider-Man themed personal portfolio built with **Next.js (App Router) + TypeScript**.
-It is a single-route, scroll-driven page: five full-screen slides stack on top of each other
+It is a single-route, scroll-driven page: six full-screen slides stack on top of each other
 as you scroll, with a WebGL hero, an anonymous visitor counter, and per-project likes.
 
 Source: [github.com/Albertichal/Portofolio](https://github.com/Albertichal/Portofolio)
@@ -10,13 +10,15 @@ Source: [github.com/Albertichal/Portofolio](https://github.com/Albertichal/Porto
 
 ## Features
 
-- **Stacking slide layout.** One route (`/`), five slides that overlap using `position: sticky`. No carousel, no multi-route.
+- **Stacking slide layout.** One route (`/`), six slides that overlap using `position: sticky`. No carousel, no multi-route.
 - **WebGL hero.** A custom fragment shader dissolves between a masked and an unmasked portrait. Moving the cursor "scratches" through to the previous photo with a shard-shaped trail.
 - **Hit-tested interaction.** Hover, click, and touch effects only react on visible photo pixels, so empty areas stay scrollable on mobile.
 - **Draggable web corners.** Five spider-web corners with spring physics you can grab and fling.
 - **Generated preloader.** The web is drawn from code (SVG stroke animation), not an image.
 - **Burger menu navigation.** Jump to any slide, in either direction.
 - **Anonymous stats.** Page view counter and per-project likes backed by Supabase. No login, no IP or user agent stored.
+- **Projects and certificates from Supabase.** Managed in the Supabase dashboard (see [`docs/CONTENT.md`](docs/CONTENT.md)); the page uses ISR (`revalidate = 60`) and falls back to `app/data/*.ts` when Supabase is unavailable.
+- **Likes for projects and certificates.** One anonymous like system for both, validated against the content tables.
 - **Reduced motion support.** Honors `prefers-reduced-motion`.
 
 ---
@@ -32,10 +34,6 @@ Source: [github.com/Albertichal/Portofolio](https://github.com/Albertichal/Porto
 | Backend | Supabase (Postgres + RPC) for views and likes |
 | Fonts | Geist / Geist Mono via `next/font`; Big Shoulders Display and Archivo as CSS variables in `globals.css` |
 | Deploy | Vercel |
-
-Tailwind v4 is installed (`tailwindcss`, `@tailwindcss/postcss`) but **not active**: no stylesheet
-imports it, so the Tailwind classes in `layout.tsx` currently produce no styles. Either add
-`@import "tailwindcss";` to `globals.css` or remove the dependency and those classes.
 
 ---
 
@@ -62,8 +60,8 @@ npm run build
 npm run start
 ```
 
-If the Supabase variables are missing or the requests fail, the site still works: the view
-counter and like counts simply stay hidden.
+If the Supabase variables are missing or the requests fail, the site still works: no client is
+created, and the view counter and like counts simply stay hidden.
 
 ---
 
@@ -73,7 +71,8 @@ counter and like counts simply stay hidden.
 Portofolio/
 ├── app/
 │   ├── layout.tsx                # Root layout: Geist fonts, SEO metadata
-│   ├── page.tsx                  # Route "/": preloader + Hero (slide 1) + renders Slide2–5
+│   ├── page.tsx                  # Route "/" (server): fetches projects/certificates, revalidate 60s
+│   ├── HomeClient.tsx            # Client part: preloader + Hero (slide 1) + renders Slide2–6
 │   ├── globals.css               # Design tokens, reset, Hero + preloader styles
 │   │
 │   ├── components/
@@ -86,17 +85,23 @@ Portofolio/
 │   │   └── slides/
 │   │       ├── Slide2/           # "The Journey So Far": skills, tools, stats
 │   │       ├── Slide3/           # Timeline, 2023–2026
-│   │       ├── Slide4/           # "Selected Work": projects + like buttons
-│   │       └── Slide5/           # "Let's build something": lanyard ID card + contact
+│   │       ├── Slide4/           # "Selected Work": projects + like buttons + case study panel
+│   │       ├── Slide5/           # "Certificates": certificate cards (empty state if none)
+│   │       └── Slide6/           # "Let's build something": lanyard ID card + contact
 │   │                             #   (each folder holds SlideN.tsx + slideN.css)
+│   ├── data/
+│   │   ├── projects.ts           # Fallback projects + Project type
+│   │   └── certificates.ts       # Fallback certificates + Certificate type
+│   ├── components/HeartWeb/      # Shared heart + web like icon and button
 │   └── lib/
-│       ├── slideUtils.ts         # useFitTitle(): auto-resizes slide titles (Slides 2–5)
-│       └── stats.ts              # Supabase client, useStats(), useLikes()
+│       ├── slideUtils.ts         # useFitTitle() (auto-sizes slide titles), useMounted()
+│       ├── content.ts            # Server-side fetch of projects/certificates (with fallback)
+│       └── stats.ts              # Supabase client, useStats(), useLikes(type)
 │
 ├── public/
 │   └── assets/                   # mask.webp, face.webp, web.webp, spider.webp, logo.png, ...
 │
-└── ...config (next.config.ts, tsconfig.json, eslint.config.mjs, postcss.config.mjs)
+└── ...config (next.config.ts, tsconfig.json, eslint.config.mjs)
 ```
 
 `AGENTS.md` is regenerated by `next dev`; it is not hand-maintained documentation.
@@ -115,10 +120,11 @@ Portofolio/
 <div #slide2>         <Slide2 />   (display: contents)
 <div #slide3>         <Slide3 />
 <div #slide4>         <Slide4 />
-<div #slide5>         <Slide5 />
+<div #slide5>         <Slide5 />   (certificates)
+<div #slide6>         <Slide6 />   (contact)
 ```
 
-`page.tsx` is a client component. All hero logic lives in one large `useEffect` in that file:
+`page.tsx` is a small server component that fetches projects and certificates and renders `HomeClient.tsx`, a client component. All hero logic lives in one large `useEffect` in that file:
 WebGL setup, the dissolve shader, cursor trail, hit map, draggable corners, headline fitting,
 and the preloader sequence. Everything is cleaned up in the effect's return function (safe under
 React Strict Mode).
@@ -131,7 +137,7 @@ React Strict Mode).
 - **Hit map (`onPhoto`)**: a 128×128 alpha map built from the two photos. Pointer and touch handlers consult it, so only real photo pixels trigger effects. On touch devices the scroll is blocked only when the finger starts on the photo.
 - **Idle glitch:** every few seconds the hero plays a small re-dissolve to feel alive.
 - **No-WebGL fallback:** if context creation fails, plain `<img>` elements (`#fbFace`, `#fbMask`) and CSS classes (`.nogl`, `.is-mask`) take over.
-- **Headline sizing:** `fitHeadline()` writes `font-size` straight onto the `<h1>`, so the CSS `font-size` has no effect. Tune mobile size with `MOBILE_WIDTH_RATIO` and `MOBILE_MAX_PX` in `page.tsx`.
+- **Headline sizing:** `fitHeadline()` writes `font-size` straight onto the `<h1>`, so the CSS `font-size` has no effect. Tune mobile size with `MOBILE_WIDTH_RATIO` and `MOBILE_MAX_PX` in `HomeClient.tsx`.
 
 ### Navigation and `position: sticky`
 
@@ -146,7 +152,7 @@ DOM tree (elements with `display: contents` are expanded into their children). H
 
 When adding a slide:
 
-1. Wrap it in a `<div id="slideN">` in `page.tsx`.
+1. Wrap it in a `<div id="slideN">` in `HomeClient.tsx`.
 2. Register it in `NAV_ITEMS` in `Header.tsx`.
 3. Do not replace `goTo()` with `scrollIntoView`.
 
@@ -158,8 +164,11 @@ visitors with an anonymous UUID stored in `localStorage` (`visitor_id`).
 | RPC | Purpose |
 |---|---|
 | `register_view(p_visitor)` | Records a visit (once per visitor) |
-| `get_stats(p_visitor)` | Returns `{ views, likes: Record<projectId, number>, mine: string[] }` |
-| `toggle_like(p_project, p_visitor)` | Toggles a like, returns `{ liked, total }` |
+| `get_stats(p_visitor)` | Returns `{ views, likes, mine, certificate_likes, certificate_mine }` |
+| `toggle_like(p_project, p_visitor)` | Toggles a project like (id must be a published row in `projects`), returns `{ liked, total }` |
+| `toggle_certificate_like(p_certificate, p_visitor)` | Same as above, for certificates |
+
+The SQL lives in `supabase/migrations/`; see [`docs/CONTENT.md`](docs/CONTENT.md) for how to run it.
 
 - `useStats()` shares a single fetch between the Header and Slide 4.
 - `useLikes()` applies optimistic updates with rollback, and blocks double clicks per project.
@@ -178,5 +187,6 @@ visitors with an anonymous UUID stored in `localStorage` (`visitor_id`).
 
 ## Known Notes
 
-- The `Climber` transition currently sits between Slide 2 and Slide 3 only; Slides 4 and 5 do not use it yet.
-- Tailwind is installed but inactive (see Tech Stack).
+- The `Climber` transition currently sits between Slide 2 and Slide 3 only; later slides do not use it yet.
+- Adding a project or certificate: add a row in Supabase (see `docs/CONTENT.md`); no code change or whitelist needed.
+- No CSS framework: styling is plain CSS only (Tailwind was removed).

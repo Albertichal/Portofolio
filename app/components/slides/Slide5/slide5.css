@@ -1,7 +1,6 @@
-/* ===== Slide 5 / contact (khusus Slide5.tsx) =====
-   Memakai variabel dari globals.css: --paper, --ink, --line, --display, --text
-   Pola z-index/position mengikuti s3 & s4: relative + z-index naik, BUKAN sticky
-   (cuma .hero dan .s2 yang sticky). */
+/* ===== Slide 5 / certificates (khusus Slide5.tsx) =====
+   Gaya mengikuti Slide 4 (kartu terpotong sudut + panel detail), tanpa like.
+   Relative (bukan sticky), z-index di antara Slide 4 (4) dan kontak (6). */
 
 .s5 {
     position: relative;
@@ -9,91 +8,161 @@
     isolation: isolate;
     min-height: 100vh;
     min-height: 100svh;
-    background: #08080a;
+    background: #0a0a0c;
     color: var(--ink);
     font-family: var(--text);
     display: flex;
-    align-items: center;
-    overflow: hidden;
+    flex-direction: column;
+    justify-content: center;
 }
 
+/* atas dipudarkan dari warna Slide 4 supaya tidak ada garis sambungan */
 .s5-bg {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: radial-gradient(60% 40% at 78% 90%, rgba(255, 255, 255, 0.06), transparent 62%), radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.6) 100%), #08080a;
+    background: radial-gradient(55% 34% at 78% 50%, rgba(255, 255, 255, 0.05), transparent 70%), linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, transparent 24%, transparent 76%, rgba(0, 0, 0, 0.45) 100%), linear-gradient(180deg, #0c0c0e 0%, #0a0a0c 140px), #0a0a0c;
 }
 
 .s5-inner {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 6vw;
-    align-items: start;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: clamp(96px, 14vh, 140px) 6vw 80px;
+    padding: 60px 0 80px;
+}
+
+/* Judul di kanan (Slide 4 di kiri) supaya ritme slide tetap selang-seling */
+.s5-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    padding: 0 6vw;
+    margin-bottom: clamp(24px, 4vh, 40px);
+}
+
+.s5-title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 60px;
+    line-height: 0.85;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+}
+
+.s5-title span {
+    display: block;
+    width: max-content;
+}
+
+.s5-subtitle {
+    margin-top: 14px;
+    max-width: 34rem;
+    font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+    line-height: 1.5;
+    opacity: 0.65;
 }
 
 
-/* ---- Kartu ID + tali (lanyard) ---- */
+/* ===== Kosong: "Certificates coming soon" ===== */
 
-.s5-lanyard {
-    /* --lanyard-length dibaca langsung oleh JS di Slide5.tsx (getComputedStyle),
-       jadi cukup diubah di sini aja tanpa perlu disamakan manual ke JS lagi. */
-    --lanyard-length: 96px;
+.s5-empty {
+    --cut: 24px;
     position: relative;
-    z-index: 20;
-    /* kartu bisa ditarik ke mana aja termasuk nutupin kolom teks/kontak di
-       sebelahnya — z-index ini bikin dia selalu paling depan, gak pernah ketutup */
-    width: 220px;
-    padding-top: var(--lanyard-length);
+    isolation: isolate;
+    margin: 10px 6vw 0 auto;
+    width: min(88vw, 420px);
+    padding: 34px 30px 30px;
+    background: rgba(244, 244, 246, 0.16);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
 }
 
-
-/* SVG jaring laba-laba: digambar ulang tiap frame dari JS (atribut "d").
-   "top" di-override lewat inline style oleh JS supaya y=0 di dalam path
-   selalu pas di paling atas Slide 5 (bukan cuma di atas kartu), sepanjang
-   apa pun padding-top section-nya di breakpoint yang lagi aktif.
-   left:50% + margin-left:-setengah lebar viewBox memusatkan x=0 ke tengah
-   kartu. overflow:visible biar kalau ditarik jauh gak kepotong. */
-
-.s5-lanyard-web {
+.s5-empty::before {
+    content: "";
     position: absolute;
-    top: 0;
-    left: 50%;
-    margin-left: -160px;
-    overflow: visible;
-    pointer-events: none;
+    inset: 1px;
+    z-index: -1;
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 10px, transparent 10px 20px), linear-gradient(135deg, #24242a 0%, #17171b 55%, #131316 100%);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
 }
 
-.s5-web-path {
+.s5-empty-icon {
+    width: 34px;
+    height: 34px;
     fill: none;
-    stroke: rgba(255, 255, 255, 0.88);
-    stroke-width: 2px;
+    stroke: currentColor;
+    stroke-width: 1.3;
     stroke-linecap: round;
     stroke-linejoin: round;
-    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.35));
+    opacity: 0.7;
 }
 
-.s5-id-card {
-    --cut: 18px;
+.s5-empty-title {
+    margin-top: 16px;
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(1.4rem, 2vw, 1.8rem);
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.s5-empty-text {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    opacity: 0.6;
+}
+
+
+/* ===== Track kartu (scroll horizontal, sama seperti Slide 4) ===== */
+
+.s5-track {
+    list-style: none;
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 10px 6vw 24px;
+    scrollbar-width: none;
+}
+
+.s5-track::-webkit-scrollbar {
+    display: none;
+}
+
+.s5-item {
+    flex: 0 0 auto;
+    width: min(80vw, 340px);
+    scroll-snap-align: start;
+}
+
+/* rata kanan mengikuti judul; margin auto otomatis jadi 0 kalau kartu
+   lebih lebar dari layar, jadi scroll horizontal tetap bisa ke awal */
+.s5-item:first-child {
+    margin-left: auto;
+}
+
+.s5-card {
+    --cut: 24px;
     position: relative;
     isolation: isolate;
     width: 100%;
-    padding: 22px 20px 20px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    padding: 16px 16px 22px;
     background: rgba(244, 244, 246, 0.16);
+    border: none;
+    cursor: pointer;
+    color: var(--ink);
+    font: inherit;
+    appearance: none;
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
-    user-select: none;
-    /* cursor & touch-action SENGAJA gak diset statis di sini — dikontrol
-       lewat JS (fungsi applyTouchAction di Slide5.tsx) karena nilainya
-       beda antara desktop ("grab" / touch-action: none, biar drag gak
-       rebutan gesture browser) vs mobile ("default" / touch-action: auto,
-       biar scroll jari tetap mulus lewat area card), dan harus reaktif
-       kalau device di-resize / di-rotate lewatin breakpoint 900px. */
+    transition: background 0.3s ease, transform 0.3s ease;
 }
 
-.s5-id-card::before {
+.s5-card::before {
     content: "";
     position: absolute;
     inset: 1px;
@@ -102,151 +171,194 @@
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
 }
 
-.s5-id-hole {
-    position: absolute;
-    top: -1px;
-    left: 50%;
-    translate: -50% 0;
-    width: 40px;
-    height: 8px;
-    border-radius: 999px;
-    background: #08080a;
+.s5-card:hover,
+.s5-card:focus-visible {
+    background: rgba(244, 244, 246, 0.28);
+    transform: translateY(-4px);
 }
 
-.s5-id-photo {
-    display: block;
+.s5-card-img {
     width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    filter: grayscale(1) contrast(1.15);
-    pointer-events: none;
+    height: auto;
+    aspect-ratio: 1.414 / 1;
+    /* contain: sertifikat tidak pernah terpotong */
+    object-fit: contain;
+    display: block;
+    border: 1px solid var(--line);
+    background: #101012;
 }
 
-.s5-id-name {
-    margin-top: 14px;
+.s5-card-title {
+    margin-top: 16px;
+    padding: 0 6px;
     font-family: var(--display);
     font-weight: 900;
-    font-size: 1rem;
-    line-height: 1.1;
+    font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+    line-height: 1;
     text-transform: uppercase;
 }
 
-.s5-id-role {
-    margin-top: 4px;
-    font-size: 0.75rem;
-    letter-spacing: 0.02em;
+.s5-card-meta {
+    margin-top: 8px;
+    padding: 0 6px;
+    font-size: 0.8rem;
     opacity: 0.6;
 }
 
-
-/* ---- Text column ---- */
-
-.s5-title {
-    display: flex;
-    flex-direction: column;
-    font-family: var(--display);
-    font-weight: 900;
-    font-size: clamp(2.5rem, 6vw, 5rem);
-    line-height: 0.85;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
-    color: var(--ink);
-    margin: 0 0 24px;
-}
-
-.s5-title span {
-    display: block;
-    width: max-content;
-}
-
-.s5-about {
-    max-width: 46ch;
-    margin: 0 0 32px;
-    font-size: 15px;
-    line-height: 1.5;
-    opacity: 0.9;
-}
-
-
-/* ---- Contact list: hairline "thread", sama bahasa visual seperti .s2-tools/.tl-points ---- */
-
-.s5-contacts {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
-}
-
-.s5-contact {
-    border-bottom: 1px solid var(--line);
-}
-
-.s5-contact a {
+/* jumlah like di kartu: sama seperti Slide 4, dibedakan lewat opacity */
+.s5-card-likes {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: 1rem 0;
-    color: inherit;
-    text-decoration: none;
-    transition: gap 0.2s ease, opacity 0.2s ease;
-}
-
-.s5-contact a:hover,
-.s5-contact a:focus-visible {
-    gap: 1.4rem;
-}
-
-.s5-contact a:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 4px;
-}
-
-.s5-contact-icon {
-    flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-}
-
-.s5-contact-icon svg {
-    width: 100%;
-    height: 100%;
-}
-
-.s5-contact-text {
-    display: flex;
-    flex-direction: column;
-}
-
-.s5-contact-label {
-    font-weight: 700;
-    font-size: 1rem;
-}
-
-.s5-contact-detail {
+    gap: 6px;
+    margin-top: auto;
+    padding: 10px 2px 0;
     font-size: 0.8rem;
-    opacity: 0.55;
+    font-weight: 600;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+
+.s5-card-likes.is-liked {
+    opacity: 1;
 }
 
 
-/* ---- Mobile: kartu bisa di-tap-flick (bukan drag), lebih kecil, nempel di atas teks ---- */
+/* ===== Overlay + panel (portal ke body, sama seperti Slide 4) ===== */
 
-@media (max-width: 899px) {
-    .s5-inner {
-        grid-template-columns: 1fr;
-        padding: 96px 20px 60px;
+.s5-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    overscroll-behavior: contain;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.s5-overlay.is-open {
+    pointer-events: auto;
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+}
+
+.s5-panel {
+    --cut: 20px;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: min(90vw, 640px);
+    max-height: min(88vh, 88svh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 34px 30px;
+    background: rgba(15, 15, 18, 0.96);
+    border: 1px solid var(--line);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+    animation: s5PanelIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes s5PanelIn {
+    from {
+        opacity: 0;
+        scale: 0.94;
     }
-    .s5-lanyard {
-        --lanyard-length: 48px;
-        width: 160px;
-        margin: 0 auto 40px;
+    to {
+        opacity: 1;
+        scale: 1;
     }
-    .s5-title {
-        font-size: clamp(2rem, 9vw, 3rem);
-    }
+}
+
+.s5-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--ink);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.s5-close:hover {
+    background: rgba(244, 244, 246, 0.15);
+}
+
+.s5-panel-tag {
+    font-size: 0.75rem;
+    opacity: 0.55;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.s5-panel-title {
+    margin-top: 6px;
+    padding-right: 40px;
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+}
+
+.s5-panel-meta {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    opacity: 0.65;
+}
+
+.s5-panel-img {
+    width: 100%;
+    height: auto;
+    max-height: 60vh;
+    object-fit: contain;
+    margin-top: 20px;
+    display: block;
+    border: 1px solid var(--line);
+    background: #101012;
+}
+
+.s5-panel-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.s5-panel-link {
+    display: inline-block;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .s5-contact a {
+    .s5-panel {
+        animation: none;
+    }
+    .s5-card {
         transition: none;
+    }
+}
+
+@media (max-width: 899px) {
+    .s5-head {
+        padding: 0 5vw;
+    }
+    .s5-empty {
+        margin: 10px 5vw 0 auto;
+    }
+    .s5-item {
+        width: 82vw;
     }
 }

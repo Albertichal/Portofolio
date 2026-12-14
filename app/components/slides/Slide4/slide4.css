@@ -18,7 +18,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: radial-gradient(60% 40% at 22% 10%, rgba(255, 255, 255, 0.06), transparent 62%), radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.6) 100%), #0c0c0e;
+    background: radial-gradient(55% 34% at 22% 46%, rgba(255, 255, 255, 0.05), transparent 70%), linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, transparent 24%, transparent 76%, rgba(0, 0, 0, 0.45) 100%), linear-gradient(180deg, #101010 0%, #0c0c0e 140px), #0c0c0e;
 }
 
 .s4-inner {
@@ -170,49 +170,6 @@
 }
 
 
-/* ===== HATI + JARING MENGELILINGI ===== */
-
-.s4-heart {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    flex: 0 0 auto;
-}
-
-.s4-heart-web {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.5;
-    transition: opacity 0.2s ease;
-}
-
-.s4-heart-icon {
-    position: relative;
-    width: 14px;
-    height: 14px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: fill 0.2s ease;
-}
-
-.s4-card-likes.is-liked .s4-heart-icon,
-.s4-like.is-liked .s4-heart-icon {
-    fill: currentColor;
-}
-
-.s4-card-likes.is-liked .s4-heart-web,
-.s4-like.is-liked .s4-heart-web {
-    opacity: 0.9;
-}
-
-
 /* ===== OVERLAY DETAIL & PANEL =====
    Overlay dirender lewat portal ke document.body (lihat Slide4.tsx),
    jadi z-index-nya bersaing langsung dengan semua slide di level halaman. */
@@ -239,6 +196,10 @@
 
 .s4-panel {
     --cut: 20px;
+    /* panel bisa lebih panjang (studi kasus / galeri): scroll di dalam panel */
+    max-height: min(86vh, 86svh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     position: fixed;
     top: 50%;
     left: 50%;
@@ -331,7 +292,56 @@
 }
 
 
-/* Baris aksi: tombol like + link domain */
+/* Galeri gambar proyek (opsional) */
+
+.s4-panel-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.s4-panel-gallery img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    display: block;
+}
+
+
+/* Studi kasus: Problem / Solution / Result */
+
+.s4-case {
+    margin-top: 20px;
+    border-top: 1px solid var(--line);
+}
+
+.s4-case-row {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.s4-case dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    padding-top: 2px;
+}
+
+.s4-case dd {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    opacity: 0.85;
+}
+
+
+/* Baris aksi: tombol like + link domain / repo / demo */
 
 .s4-panel-actions {
     display: flex;
@@ -351,63 +361,22 @@
     text-underline-offset: 4px;
 }
 
-.s4-like {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 16px 6px 8px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--ink);
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
-}
-
-.s4-like:hover {
-    transform: translateY(-1px);
-    border-color: rgba(244, 244, 246, 0.4);
-}
-
-.s4-like:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-}
-
-.s4-like.is-liked {
-    background: rgba(244, 244, 246, 0.1);
-    border-color: rgba(244, 244, 246, 0.5);
-}
-
-/* di tombol like panel, hati + jaring sedikit lebih besar */
-.s4-like .s4-heart {
-    width: 40px;
-    height: 40px;
-}
-
-.s4-like .s4-heart-icon {
-    width: 17px;
-    height: 17px;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .s4-panel {
         animation: none !important;
         opacity: 1 !important;
         scale: 1 !important;
     }
-    .s4-like,
-    .s4-heart-web,
-    .s4-heart-icon,
     .s4-card-likes {
         transition: none;
     }
 }
 
 @media (max-width: 899px) {
+    .s4-case-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
     .s4-head {
         padding: 0 5vw;
     }

@@ -1,0 +1,94 @@
+/* ===== Hati + jaring (HeartWeb.tsx), dipakai Slide 4 & Slide 5 =====
+   Status liked: kelas .is-liked di elemen induk mana pun (kartu atau tombol). */
+
+
+.hw {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+}
+
+.hw-web {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.5;
+    transition: opacity 0.2s ease;
+}
+
+.hw-icon {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: fill 0.2s ease;
+}
+
+.is-liked .hw-icon {
+    fill: currentColor;
+}
+
+.is-liked .hw-web {
+    opacity: 0.9;
+}
+
+
+
+.hw-like {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 16px 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.hw-like:hover {
+    transform: translateY(-1px);
+    border-color: rgba(244, 244, 246, 0.4);
+}
+
+.hw-like:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+
+.hw-like.is-liked {
+    background: rgba(244, 244, 246, 0.1);
+    border-color: rgba(244, 244, 246, 0.5);
+}
+
+/* di tombol like panel, hati + jaring sedikit lebih besar */
+.hw-like .hw {
+    width: 40px;
+    height: 40px;
+}
+
+.hw-like .hw-icon {
+    width: 17px;
+    height: 17px;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    .hw-like,
+    .hw-web,
+    .hw-icon {
+        transition: none;
+    }
+}

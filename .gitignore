@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Dump isi tabel (berisi visitor id anonim) - jangan masuk repo publik
+supabase/backup/*_data_*.sql

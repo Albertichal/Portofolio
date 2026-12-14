@@ -26,6 +26,8 @@ body {
     min-height: 100svh;
     overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 .hero-dwell {
@@ -44,7 +46,9 @@ body {
 
 .copy {
     position: relative;
-    z-index: 4;
+    /* di atas jaring pojok (.interactive-corner z-index 6) supaya teks & tombol
+       tidak pernah tertutup layer jaring. Aman: .copy pointer-events: none. */
+    z-index: 7;
     padding: 64px 20px 0;
     /* FIX: kotak .copy full-width dan menutupi bagian atas stage (kepala/rambut).
        Tanpa ini, pointermove di area itu tidak sampai ke #stage. */
@@ -78,6 +82,52 @@ h1 span {
     max-width: 38ch;
     font-size: 13px;
     line-height: 1.45;
+}
+
+
+/* Tombol kecil di bawah caption hero (Download CV) */
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    pointer-events: auto;
+}
+
+.hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px 7px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(8, 8, 10, .55);
+    backdrop-filter: blur(4px);
+    color: var(--ink);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-decoration: none;
+    transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.hero-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+}
+
+.hero-btn:hover,
+.hero-btn:focus-visible {
+    border-color: rgba(244, 244, 246, .45);
+    background: rgba(244, 244, 246, .08);
+    transform: translateY(-1px);
+}
+
+.hero-btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
 }
 
 
@@ -244,10 +294,12 @@ h1 span {
    Angka top/left/right bisa disesuaikan kalau ada yang menimpa teks. */
 
 .c-tr {
-    /* pojok kanan atas */
-    top: 8px;
-    right: 8px;
-    --w: 200px;
+    /* pojok kanan atas.
+       FIX: dulu 200px di top 8px dan menimpa subtitle + nama di HP.
+       Sekarang lebih kecil dan turun di bawah tombol burger, di samping nama. */
+    top: 84px;
+    right: 4px;
+    --w: 120px;
 }
 
 .c-br {
@@ -448,6 +500,13 @@ h1 span {
     .lede {
         margin-top: 1rem;
         font-size: 17px;
+    }
+    .hero-actions {
+        margin-top: 22px;
+    }
+    .hero-btn {
+        font-size: .85rem;
+        padding: 8px 16px 8px 12px;
     }
     .stage {
         left: auto;

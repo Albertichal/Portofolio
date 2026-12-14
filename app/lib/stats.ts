@@ -1,14 +1,46 @@
 "use client";
-import { createClient } from "@supabase/supabase-js";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-  { auth: { persistSession: false, autoRefreshToken: false } } // tidak pakai auth sama sekali
-);
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-export type Stats = { views: number; likes: Record<string, number>; mine: string[] };
+// Client hanya dibuat kalau env lengkap. Kalau kosong (mis. clone baru tanpa .env.local),
+// supabase = null, useStats() mengembalikan null dan useLikes() ready=false,
+// jadi angka views/like disembunyikan dan halaman tetap jalan.
+const supabase: SupabaseClient | null =
+  SUPABASE_URL && SUPABASE_KEY
+    ? createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false }, // tidak pakai auth sama sekali
+      })
+    : null;
+
+// likes/mine = proyek (nama lama dipertahankan); certificate_* = sertifikat.
+export type Stats = {
+  views: number;
+  likes: Record<string, number>;
+  mine: string[];
+  certificate_likes?: Record<string, number>;
+  certificate_mine?: string[];
+};
+
+export type LikeType = "project" | "certificate";
+
+type ToggleRow = { liked: boolean; total: number | string };
+
+// Satu RPC per jenis, bentuknya sama: (id, visitor uuid) -> { liked, total }.
+// Lihat supabase/migrations/20261214000000_content_and_certificate_likes.sql
+async function rpcToggle(client: SupabaseClient, type: LikeType, id: string): Promise<ToggleRow> {
+  const visitor = getVisitorId();
+  const { data, error } =
+    type === "certificate"
+      ? await client.rpc("toggle_certificate_like", { p_certificate: id, p_visitor: visitor })
+      : await client.rpc("toggle_like", { p_project: id, p_visitor: visitor });
+  if (error) throw error;
+  const row = (Array.isArray(data) ? data[0] : data) as ToggleRow | undefined;
+  if (!row) throw new Error("empty toggle result");
+  return row;
+}
 
 function getVisitorId(): string {
   try {
@@ -19,19 +51,22 @@ function getVisitorId(): string {
     }
     return id;
   } catch {
-    return ((window as any).__vid ??= crypto.randomUUID());
+    const w = window as unknown as { __vid?: string };
+    return (w.__vid ??= crypto.randomUUID());
   }
 }
 
 // Satu fetch dibagi untuk Hero dan Slide4
 let shared: Promise<Stats | null> | null = null;
 function loadStats(): Promise<Stats | null> {
+  if (!supabase) return Promise.resolve(null);
+  const client = supabase;
   if (!shared) {
     const id = getVisitorId();
     shared = (async () => {
       try {
-        await supabase.rpc("register_view", { p_visitor: id });
-        const { data, error } = await supabase.rpc("get_stats", { p_visitor: id });
+        await client.rpc("register_view", { p_visitor: id });
+        const { data, error } = await client.rpc("get_stats", { p_visitor: id });
         return error ? null : (data as Stats);
       } catch {
         return null;
@@ -49,53 +84,48 @@ export function useStats() {
   return stats; // null = belum siap/gagal -> UI sembunyikan angka
 }
 
-export function useLikes() {
+export function useLikes(type: LikeType = "project") {
   const stats = useStats();
-  const [counts, setCounts] = useState<Record<string, number>>({});
-  const [mine, setMine] = useState<string[]>([]);
-  const [ready, setReady] = useState(false);
+  const baseCounts = type === "project" ? stats?.likes : stats?.certificate_likes;
+  const baseMine = type === "project" ? stats?.mine : stats?.certificate_mine;
+  // Nilai awal diambil langsung dari stats (tanpa setState di dalam effect).
+  // Setelah user klik like, perubahan lokal disimpan di override masing-masing.
+  const [countsOverride, setCounts] = useState<Record<string, number> | null>(null);
+  const [mineOverride, setMine] = useState<string[] | null>(null);
+  const counts = useMemo(() => countsOverride ?? baseCounts ?? {}, [countsOverride, baseCounts]);
+  const mine = useMemo(() => mineOverride ?? baseMine ?? [], [mineOverride, baseMine]);
+  // sertifikat baru "siap" kalau get_stats sudah versi baru (migrasi sudah dijalankan)
+  const ready = stats !== null && baseCounts !== undefined;
   const pending = useRef<Set<string>>(new Set());
 
-  useEffect(() => {
-    if (stats) {
-      setCounts(stats.likes);
-      setMine(stats.mine);
-      setReady(true);
-    }
-  }, [stats]);
-
   const toggle = useCallback(
-    async (projectId: string) => {
-      if (!ready || pending.current.has(projectId)) return; // cegah klik ganda
-      pending.current.add(projectId);
+    async (itemId: string) => {
+      if (!supabase || !ready || pending.current.has(itemId)) return; // cegah klik ganda
+      pending.current.add(itemId);
 
       const prevMine = mine;
       const prevCounts = counts;
-      const wasLiked = mine.includes(projectId);
+      const wasLiked = mine.includes(itemId);
 
       // optimistic
-      setMine(wasLiked ? mine.filter((x) => x !== projectId) : [...mine, projectId]);
-      setCounts({ ...counts, [projectId]: Math.max(0, (counts[projectId] ?? 0) + (wasLiked ? -1 : 1)) });
+      setMine(wasLiked ? mine.filter((x) => x !== itemId) : [...mine, itemId]);
+      setCounts({ ...counts, [itemId]: Math.max(0, (counts[itemId] ?? 0) + (wasLiked ? -1 : 1)) });
 
       try {
-        const { data, error } = await supabase.rpc("toggle_like", {
-          p_project: projectId,
-          p_visitor: getVisitorId(),
+        const row = await rpcToggle(supabase, type, itemId);
+        setMine((m) => {
+          const cur = m ?? [];
+          return row.liked ? (cur.includes(itemId) ? cur : [...cur, itemId]) : cur.filter((x) => x !== itemId);
         });
-        if (error) throw error;
-        const row = Array.isArray(data) ? data[0] : data;
-        setMine((m) =>
-          row.liked ? (m.includes(projectId) ? m : [...m, projectId]) : m.filter((x) => x !== projectId)
-        );
-        setCounts((c) => ({ ...c, [projectId]: Number(row.total) }));
+        setCounts((c) => ({ ...(c ?? {}), [itemId]: Number(row.total) }));
       } catch {
         setMine(prevMine); // rollback
         setCounts(prevCounts);
       } finally {
-        pending.current.delete(projectId);
+        pending.current.delete(itemId);
       }
     },
-    [ready, mine, counts]
+    [ready, mine, counts, type]
   );
 
   return { ready, counts, mine, toggle };

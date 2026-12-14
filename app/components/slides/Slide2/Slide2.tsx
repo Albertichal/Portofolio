@@ -6,32 +6,29 @@ import { useFitTitle } from "../../../lib/slideUtils";
 import "./slide2.css";
 
 const LEDE =
-  "Mahasiswa Full Stack Developer. Saya telah membangun aplikasi Laravel yang dipakai sungguhan, dan memakai AI untuk bekerja lebih cerdas — bukan sekadar lebih keras.";
+  "I'm an Informatics student who started out building Laravel backends. Now I build AI agents, bots, and automation pipelines that do real work on their own.";
 
-const SKILLS: [string, number][] = [
-  ["Laravel", 95],
-  ["PHP", 90],
-  ["JavaScript", 85],
-  ["TypeScript", 85],
-  ["MySQL", 88],
-  ["Tailwind CSS", 92],
-  ["Python", 78],
-  ["Stitch With Google", 72],
-  ["ERP Implementation", 80],
-  ["N8N Automation", 80],
-];
+// Deretan chip sederhana: nama saja, tanpa deskripsi/kartu (urutan sengaja).
+const LANGUAGES = ["Laravel", "PHP", "MySQL", "Python", "Tailwind CSS", "JavaScript", "TypeScript"];
+const AI_STACK = ["Claude Code", "Hermes Agent", "n8n", "DeepSeek API", "Remotion", "Supabase", "Vercel"];
 
-const TOOLS: [string, string][] = [
-  ["Claude", "Code review & architecture"],
-  ["ChatGPT", "Problem solving & research"],
-  ["Gemini", "brainstorming & Editting AI"],
-];
+// Stat "Projects shipped" baru tampil kalau proyeknya sudah cukup banyak
+const MIN_PROJECTS_FOR_STAT = 4;
 
-const STATS: [string, string][] = [
-  ["10", "Projects shipped"],
-];
+function StackSection({ id, title, items }: { id: string; title: string; items: string[] }) {
+  return (
+    <section className="s2-group" aria-labelledby={id}>
+      <h3 id={id} className="s2-label">{title}</h3>
+      <ul className="s2-chips">
+        {items.map((name) => (
+          <li key={name} className="s2-chip">{name}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
-export default function Slide2() {
+export default function Slide2({ projectCount }: { projectCount: number }) {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   useFitTitle(titleRef);
@@ -69,35 +66,20 @@ export default function Slide2() {
 
           <p className="s2-lede">{LEDE}</p>
 
-          <h3 className="s2-label">Technical skills</h3>
-          <ul className="s2-skills">
-            {SKILLS.map(([name, level]) => (
-              <li key={name}>
-                {name} <b>{level}</b>
-              </li>
-            ))}
-          </ul>
+          <StackSection id="s2-langs" title="Languages & Frameworks" items={LANGUAGES} />
+          <StackSection id="s2-ai" title="AI Stack" items={AI_STACK} />
         </div>
 
-        <div className="s2-bottom">
-          <ul className="s2-tools">
-            {TOOLS.map(([name, role]) => (
-              <li key={name}>
-                <strong>{name}</strong>
-                <span>{role}</span>
-              </li>
-            ))}
-          </ul>
-
-          <dl className="s2-stats">
-            {STATS.map(([value, label]) => (
-              <div key={label}>
-                <dt>{value}</dt>
-                <dd>{label}</dd>
+        {projectCount >= MIN_PROJECTS_FOR_STAT && (
+          <div className="s2-bottom">
+            <dl className="s2-stats">
+              <div>
+                <dt>{projectCount}</dt>
+                <dd>Projects shipped</dd>
               </div>
-            ))}
-          </dl>
-        </div>
+            </dl>
+          </div>
+        )}
       </div>
     </section>
 

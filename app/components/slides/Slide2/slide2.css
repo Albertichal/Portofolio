@@ -35,7 +35,28 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(90deg, #101010 0%, #101010 34%, rgba(16, 16, 16, 0) 62%), linear-gradient(180deg, rgba(16, 16, 16, 0.7) 0%, transparent 16%, transparent 84%, #101010 100%), url("/assets/spiderman-bg.jpg") right 3vw center / auto 100% no-repeat, #101010;
+    overflow: hidden;
+    background: #101010;
+}
+
+
+/* FIX: dulu gambar dipasang langsung di background .s2-wall, jadi tepi kiri
+   gambar (latarnya tidak persis #101010) terlihat sebagai garis vertikal di
+   desktop. Sekarang gambar punya kotak sendiri dan semua tepinya dipudarkan
+   dengan mask, jadi menyatu dengan latar di lebar layar berapa pun. */
+
+.s2-wall::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 3vw;
+    aspect-ratio: 414 / 740;
+    background: url("/assets/spiderman-bg.jpg") center / cover no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 80%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 80%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    mask-composite: intersect;
 }
 
 .s2-inner {
@@ -47,7 +68,12 @@
 }
 
 .s2-main {
-    max-width: 34rem;
+    /* lebar dibatasi supaya chip tidak menimpa gambar Spider-Man di kanan */
+    max-width: 46rem;
+}
+
+.s2-lede {
+    max-width: 36rem;
 }
 
 
@@ -78,68 +104,58 @@
 }
 
 .s2-label {
-    margin: 28px 0 10px;
-    font-size: 0.8rem;
+    margin: 0 0 12px;
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.02em;
-    opacity: 0.55;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.5;
 }
 
-.s2-skills {
+/* Dua kelompok chip: "Languages & Frameworks" dan "AI Stack" */
+
+.s2-group {
+    margin-top: 40px;
+}
+
+.s2-group+.s2-group {
+    margin-top: 28px;
+}
+
+.s2-chips {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
 }
 
-.s2-skills li {
-    padding: 0.4em 0.75em;
-    border: 1px solid var(--line);
-    background: rgba(16, 16, 16, 0.55);
+.s2-chip {
+    padding: 6px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
     font-size: 0.8rem;
-    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.86);
+    background: rgba(16, 16, 16, 0.55);
+    transition: border-color 0.2s, color 0.2s;
 }
 
-.s2-skills b {
-    margin-left: 0.4em;
-    font-weight: 700;
-    opacity: 0.5;
+.s2-chip:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #fff;
 }
+
+/* Stat "Projects shipped" (hanya tampil kalau proyek >= 4) */
 
 .s2-bottom {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: flex-end;
     gap: 32px;
     margin-top: auto;
     padding-top: 40px;
-}
-
-.s2-tools {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0 24px;
-    flex: 1;
-    max-width: 52rem;
-}
-
-.s2-tools li {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 12px 0;
-    border-top: 1px solid var(--line);
-}
-
-.s2-tools strong {
-    font-weight: 800;
-    font-size: 1rem;
-}
-
-.s2-tools span {
-    font-size: 0.8rem;
-    opacity: 0.6;
 }
 
 .s2-stats {
@@ -176,16 +192,15 @@
     .s2-wall {
         background: linear-gradient(180deg, rgba(16, 16, 16, 0.86) 0%, rgba(16, 16, 16, 0.6) 40%, rgba(16, 16, 16, 0.88) 100%), url("/assets/spiderman-bg.jpg") 60% center / cover no-repeat, #101010;
     }
+    .s2-wall::before {
+        display: none;
+    }
     .s2-inner {
         padding: 96px 20px 40px;
     }
     .s2-bottom {
         flex-direction: column;
         align-items: stretch;
-    }
-    .s2-tools {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        max-width: none;
     }
     .s2-stats {
         min-width: 0;
