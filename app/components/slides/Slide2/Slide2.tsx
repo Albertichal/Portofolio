@@ -3,32 +3,39 @@
 import { useEffect, useRef } from "react";
 import Climber from "../../Climber/Climber";
 import { useFitTitle } from "../../../lib/slideUtils";
+import { PROJECTS } from "../../../data/projects";
 import "./slide2.css";
 
 const LEDE =
-  "Mahasiswa Full Stack Developer. Saya telah membangun aplikasi Laravel yang dipakai sungguhan, dan memakai AI untuk bekerja lebih cerdas — bukan sekadar lebih keras.";
+  "I'm an Informatics student who started out building Laravel backends. Now I build AI agents, bots, and automation pipelines that do real work on their own.";
 
+// Angka = perkiraan jujur tingkat penguasaan (skala 0-100), bukan sertifikasi.
+// Aturan: tidak ada yang di atas 90; JavaScript/TypeScript di bawah Laravel/PHP.
 const SKILLS: [string, number][] = [
-  ["Laravel", 95],
-  ["PHP", 90],
-  ["JavaScript", 85],
-  ["TypeScript", 85],
-  ["MySQL", 88],
-  ["Tailwind CSS", 92],
-  ["Python", 78],
-  ["Stitch With Google", 72],
-  ["ERP Implementation", 80],
-  ["N8N Automation", 80],
+  ["Laravel", 85],
+  ["PHP", 82],
+  ["MySQL", 80],
+  ["Python", 72],
+  ["Claude Code", 80],
+  ["n8n Automation", 75],
+  ["Tailwind CSS", 76],
+  ["JavaScript", 68],
+  ["TypeScript", 60],
+  ["ERP Implementation", 70],
 ];
 
 const TOOLS: [string, string][] = [
-  ["Claude", "Code review & architecture"],
-  ["ChatGPT", "Problem solving & research"],
-  ["Gemini", "brainstorming & Editting AI"],
+  ["Claude Code", "Agentic coding & code review"],
+  ["Hermes Agent", "Personal AI agent & Telegram bots"],
+  ["DeepSeek API", "LLM for automation"],
+  ["Remotion", "Programmatic video"],
+  ["Supabase", "Database & backend"],
+  ["Vercel", "Deployment"],
 ];
 
+// Jumlah proyek dihitung otomatis dari data Slide 4 (app/data/projects.ts)
 const STATS: [string, string][] = [
-  ["10", "Projects shipped"],
+  [String(PROJECTS.length), PROJECTS.length === 1 ? "Project shipped" : "Projects shipped"],
 ];
 
 export default function Slide2() {
@@ -80,14 +87,17 @@ export default function Slide2() {
         </div>
 
         <div className="s2-bottom">
-          <ul className="s2-tools">
-            {TOOLS.map(([name, role]) => (
-              <li key={name}>
-                <strong>{name}</strong>
-                <span>{role}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="s2-stack">
+            <h3 className="s2-label">AI stack</h3>
+            <ul className="s2-tools">
+              {TOOLS.map(([name, role]) => (
+                <li key={name}>
+                  <strong>{name}</strong>
+                  <span>{role}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
 
           <dl className="s2-stats">
             {STATS.map(([value, label]) => (
