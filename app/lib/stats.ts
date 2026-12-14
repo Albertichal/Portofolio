@@ -1,12 +1,19 @@
 "use client";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState, useCallback, useRef } from "react";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-  { auth: { persistSession: false, autoRefreshToken: false } } // tidak pakai auth sama sekali
-);
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+// Client hanya dibuat kalau env lengkap. Kalau kosong (mis. clone baru tanpa .env.local),
+// supabase = null, useStats() mengembalikan null dan useLikes() ready=false,
+// jadi angka views/like disembunyikan dan halaman tetap jalan.
+const supabase: SupabaseClient | null =
+  SUPABASE_URL && SUPABASE_KEY
+    ? createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false }, // tidak pakai auth sama sekali
+      })
+    : null;
 
 export type Stats = { views: number; likes: Record<string, number>; mine: string[] };
 
@@ -26,12 +33,14 @@ function getVisitorId(): string {
 // Satu fetch dibagi untuk Hero dan Slide4
 let shared: Promise<Stats | null> | null = null;
 function loadStats(): Promise<Stats | null> {
+  if (!supabase) return Promise.resolve(null);
+  const client = supabase;
   if (!shared) {
     const id = getVisitorId();
     shared = (async () => {
       try {
-        await supabase.rpc("register_view", { p_visitor: id });
-        const { data, error } = await supabase.rpc("get_stats", { p_visitor: id });
+        await client.rpc("register_view", { p_visitor: id });
+        const { data, error } = await client.rpc("get_stats", { p_visitor: id });
         return error ? null : (data as Stats);
       } catch {
         return null;
@@ -66,7 +75,7 @@ export function useLikes() {
 
   const toggle = useCallback(
     async (projectId: string) => {
-      if (!ready || pending.current.has(projectId)) return; // cegah klik ganda
+      if (!supabase || !ready || pending.current.has(projectId)) return; // cegah klik ganda
       pending.current.add(projectId);
 
       const prevMine = mine;
