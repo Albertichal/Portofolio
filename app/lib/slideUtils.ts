@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, useSyncExternalStore, type RefObject } from "react";
 
 /**
  * Menyesuaikan ukuran judul slide dengan lebar layar (cara yang sama seperti
@@ -37,4 +37,15 @@ export function useFitTitle(ref: RefObject<HTMLElement | null>) {
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, [ref]);
+}
+
+const noopSubscribe = () => () => {};
+
+/**
+ * true setelah komponen berjalan di browser (false saat render server).
+ * Dipakai untuk createPortal ke document.body. Pengganti pola
+ * useState(false) + useEffect(() => setMounted(true)) yang ditolak lint React 19.
+ */
+export function useMounted() {
+  return useSyncExternalStore(noopSubscribe, () => true, () => false);
 }

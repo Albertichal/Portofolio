@@ -1,6 +1,6 @@
 "use client";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -26,7 +26,8 @@ function getVisitorId(): string {
     }
     return id;
   } catch {
-    return ((window as any).__vid ??= crypto.randomUUID());
+    const w = window as unknown as { __vid?: string };
+    return (w.__vid ??= crypto.randomUUID());
   }
 }
 
@@ -60,18 +61,14 @@ export function useStats() {
 
 export function useLikes() {
   const stats = useStats();
-  const [counts, setCounts] = useState<Record<string, number>>({});
-  const [mine, setMine] = useState<string[]>([]);
-  const [ready, setReady] = useState(false);
+  // Nilai awal diambil langsung dari stats (tanpa setState di dalam effect).
+  // Setelah user klik like, perubahan lokal disimpan di override masing-masing.
+  const [countsOverride, setCounts] = useState<Record<string, number> | null>(null);
+  const [mineOverride, setMine] = useState<string[] | null>(null);
+  const counts = useMemo(() => countsOverride ?? stats?.likes ?? {}, [countsOverride, stats]);
+  const mine = useMemo(() => mineOverride ?? stats?.mine ?? [], [mineOverride, stats]);
+  const ready = stats !== null;
   const pending = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    if (stats) {
-      setCounts(stats.likes);
-      setMine(stats.mine);
-      setReady(true);
-    }
-  }, [stats]);
 
   const toggle = useCallback(
     async (projectId: string) => {
@@ -93,10 +90,11 @@ export function useLikes() {
         });
         if (error) throw error;
         const row = Array.isArray(data) ? data[0] : data;
-        setMine((m) =>
-          row.liked ? (m.includes(projectId) ? m : [...m, projectId]) : m.filter((x) => x !== projectId)
-        );
-        setCounts((c) => ({ ...c, [projectId]: Number(row.total) }));
+        setMine((m) => {
+          const cur = m ?? [];
+          return row.liked ? (cur.includes(projectId) ? cur : [...cur, projectId]) : cur.filter((x) => x !== projectId);
+        });
+        setCounts((c) => ({ ...(c ?? {}), [projectId]: Number(row.total) }));
       } catch {
         setMine(prevMine); // rollback
         setCounts(prevCounts);

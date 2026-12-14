@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useFitTitle } from "../../../lib/slideUtils";
+import { useFitTitle, useMounted } from "../../../lib/slideUtils";
 import { CERTIFICATES } from "../../../data/certificates";
 import "./slide5.css";
 
@@ -17,8 +17,7 @@ export default function Slide5() {
     const [activeId, setActiveId] = useState<string | null>(null);
     const active = CERTIFICATES.find((c) => c.id === activeId) || null;
 
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
+    const mounted = useMounted();
 
     // sama seperti Slide 4: Escape menutup panel, scroll halaman dikunci selama panel terbuka
     useEffect(() => {

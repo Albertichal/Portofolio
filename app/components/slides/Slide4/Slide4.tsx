@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useFitTitle } from "../../../lib/slideUtils";
+import { useFitTitle, useMounted } from "../../../lib/slideUtils";
 import { useLikes } from "../../../lib/stats";
 import { PROJECTS, type Project } from "../../../data/projects";
 import "./slide4.css";
@@ -73,8 +73,7 @@ export default function Slide4() {
     const active = PROJECTS.find((p) => p.id === activeId) || null;
     const activeLiked = active ? mine.includes(active.id) : false;
 
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
+    const mounted = useMounted();
 
     useEffect(() => {
         if (!active) return;
