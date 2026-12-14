@@ -35,7 +35,28 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(90deg, #101010 0%, #101010 34%, rgba(16, 16, 16, 0) 62%), linear-gradient(180deg, rgba(16, 16, 16, 0.7) 0%, transparent 16%, transparent 84%, #101010 100%), url("/assets/spiderman-bg.jpg") right 3vw center / auto 100% no-repeat, #101010;
+    overflow: hidden;
+    background: #101010;
+}
+
+
+/* FIX: dulu gambar dipasang langsung di background .s2-wall, jadi tepi kiri
+   gambar (latarnya tidak persis #101010) terlihat sebagai garis vertikal di
+   desktop. Sekarang gambar punya kotak sendiri dan semua tepinya dipudarkan
+   dengan mask, jadi menyatu dengan latar di lebar layar berapa pun. */
+
+.s2-wall::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 3vw;
+    aspect-ratio: 414 / 740;
+    background: url("/assets/spiderman-bg.jpg") center / cover no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 80%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 80%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    mask-composite: intersect;
 }
 
 .s2-inner {
@@ -175,6 +196,9 @@
 @media (max-width: 899px) {
     .s2-wall {
         background: linear-gradient(180deg, rgba(16, 16, 16, 0.86) 0%, rgba(16, 16, 16, 0.6) 40%, rgba(16, 16, 16, 0.88) 100%), url("/assets/spiderman-bg.jpg") 60% center / cover no-repeat, #101010;
+    }
+    .s2-wall::before {
+        display: none;
     }
     .s2-inner {
         padding: 96px 20px 40px;

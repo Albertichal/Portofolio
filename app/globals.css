@@ -46,7 +46,9 @@ body {
 
 .copy {
     position: relative;
-    z-index: 4;
+    /* di atas jaring pojok (.interactive-corner z-index 6) supaya teks & tombol
+       tidak pernah tertutup layer jaring. Aman: .copy pointer-events: none. */
+    z-index: 7;
     padding: 64px 20px 0;
     /* FIX: kotak .copy full-width dan menutupi bagian atas stage (kepala/rambut).
        Tanpa ini, pointermove di area itu tidak sampai ke #stage. */
@@ -246,10 +248,12 @@ h1 span {
    Angka top/left/right bisa disesuaikan kalau ada yang menimpa teks. */
 
 .c-tr {
-    /* pojok kanan atas */
-    top: 8px;
-    right: 8px;
-    --w: 200px;
+    /* pojok kanan atas.
+       FIX: dulu 200px di top 8px dan menimpa subtitle + nama di HP.
+       Sekarang lebih kecil dan turun di bawah tombol burger, di samping nama. */
+    top: 84px;
+    right: 4px;
+    --w: 120px;
 }
 
 .c-br {

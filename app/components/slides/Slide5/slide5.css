@@ -21,7 +21,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: radial-gradient(60% 40% at 78% 90%, rgba(255, 255, 255, 0.06), transparent 62%), radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.6) 100%), #08080a;
+    background: radial-gradient(60% 40% at 78% 90%, rgba(255, 255, 255, 0.06), transparent 62%), linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, transparent 24%, transparent 76%, rgba(0, 0, 0, 0.45) 100%), linear-gradient(180deg, #0c0c0e 0%, #08080a 140px), #08080a;
 }
 
 .s5-inner {
