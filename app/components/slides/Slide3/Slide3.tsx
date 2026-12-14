@@ -31,7 +31,7 @@ const ITEMS: Item[] = [
     foot: "GPA 3.37 — Graduated 2026",
     note: [
       "WHERE IT BEGAN.",
-      "Started with curiosity about how websites work and turned it into a passion for building software from scratch.",
+      "It started with curiosity about how websites work and grew into a passion for building software from scratch.",
     ],
   },
 
@@ -74,7 +74,7 @@ const ITEMS: Item[] = [
     title: "AI & AUTOMATION",
     org: "n8n & Python",
     points: [
-      "Learned Python and n8n for workflow automation and AI-powered solutions",
+      "Learned Python and n8n for workflow automation and AI-powered tools",
       "Built automated workflows and AI-based chatbots using n8n",
       "Integrated AI chatbot automation with ERP systems to support business processes",
     ],
@@ -85,17 +85,19 @@ const ITEMS: Item[] = [
     kind: "main",
     year: "2026",
     tag: "Now",
-    title: "FRONT-END DEVELOPMENT",
-    org: "JavaScript & TypeScript",
+    title: "INFORMATICS & AI AGENTS",
+    org: "Universitas Universal (UVERS) - Batam",
     points: [
-      "Started learning modern front-end development with JavaScript and TypeScript",
-      "Exploring Next.js, Vue, and Vite for modern web development",
-      "Learning component-based architecture and modern front-end development workflows",
+      "Started Informatics at Universitas Universal (UVERS), Batam",
+      "Built \"Piter\", a personal AI agent on Hermes Agent: web dashboard, Telegram bots, voice",
+      "Built an automated video pipeline (DeepSeek + Remotion, auto-posting to TikTok/IG/YouTube)",
+      "Solo entry in the IMPHNEN \"Berantas Web Ilegal\" hackathon (Dec 2026) with a tool for finding illegal gambling sites",
+      "Still sharpening modern front-end (Next.js, TypeScript)",
     ],
-    foot: "Focus: JavaScript, TypeScript, Next.js, Vue, and Vite",
+    foot: "Focus: AI agents, automation, Next.js, and TypeScript",
     note: [
       "THE NEXT STEP.",
-      "Expanding from automation and backend workflows into modern front-end development.",
+      "From backend and automation work to AI agents that handle real tasks on their own.",
     ],
   },
 ];
