@@ -239,6 +239,10 @@
 
 .s4-panel {
     --cut: 20px;
+    /* panel bisa lebih panjang (studi kasus / galeri): scroll di dalam panel */
+    max-height: min(86vh, 86svh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     position: fixed;
     top: 50%;
     left: 50%;
@@ -331,7 +335,56 @@
 }
 
 
-/* Baris aksi: tombol like + link domain */
+/* Galeri gambar proyek (opsional) */
+
+.s4-panel-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.s4-panel-gallery img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    display: block;
+}
+
+
+/* Studi kasus: Problem / Solution / Result */
+
+.s4-case {
+    margin-top: 20px;
+    border-top: 1px solid var(--line);
+}
+
+.s4-case-row {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.s4-case dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    padding-top: 2px;
+}
+
+.s4-case dd {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    opacity: 0.85;
+}
+
+
+/* Baris aksi: tombol like + link domain / repo / demo */
 
 .s4-panel-actions {
     display: flex;
@@ -408,6 +461,10 @@
 }
 
 @media (max-width: 899px) {
+    .s4-case-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
     .s4-head {
         padding: 0 5vw;
     }

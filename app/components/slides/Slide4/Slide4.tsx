@@ -4,36 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useFitTitle } from "../../../lib/slideUtils";
 import { useLikes } from "../../../lib/stats";
+import { PROJECTS, type Project } from "../../../data/projects";
 import "./slide4.css";
 
-type Project = {
-    id: string;
-    name: string;
-    stack: string[];
-    domain: string;
-    readme: string;
-};
-
-// PENTING: id di sini harus sama persis dengan whitelist di fungsi toggle_like (Supabase).
-// Kalau menambah project baru, tambahkan juga id-nya ke array di SQL.
-const PROJECTS: Project[] = [
-    {
-        id: "albertichal",
-        name: "AlbertIchal Portfolio",
-        stack: ["Next.js", "TypeScript", "WebGL"],
-        domain: "https://albertichal.my.id",
-        readme:
-            "Portofolio pribadi bertema Spider-Man. Scroll-based single page dengan efek dissolve WebGL di hero, transisi Climber antar slide, dan timeline karier interaktif.",
-    },
-    {
-        id: "altrack",
-        name: "AlTrack",
-        stack: ["Laravel", "MySQL"],
-        domain: "https://www.altrack.my.id/",
-        readme:
-            "Aplikasi web untuk mencatat workout gym — progress, jadwal, dan riwayat latihan. Backend Laravel + MySQL.",
-    },
-];
+// Data proyek ada di app/data/projects.ts (dipakai juga Slide 2).
+// Cara menambah proyek + pengingat whitelist Supabase: lihat komentar di file itu.
 
 // Jaring laba-laba (dipakai sebagai lingkaran di sekeliling hati)
 function WebIcon({ className }: { className?: string }) {
@@ -64,6 +39,27 @@ function HeartWeb() {
                 <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
             </svg>
         </span>
+    );
+}
+
+// Panel studi kasus: dipakai proyek yang punya caseStudy (wajib untuk proyek tanpa domain)
+function CaseStudyBlock({ project }: { project: Project }) {
+    const cs = project.caseStudy;
+    if (!cs) return null;
+    const rows: [string, string][] = [
+        ["Problem", cs.problem],
+        ["Solution", cs.solution],
+        ["Result", cs.result],
+    ];
+    return (
+        <dl className="s4-case">
+            {rows.map(([label, text]) => (
+                <div key={label} className="s4-case-row">
+                    <dt>{label}</dt>
+                    <dd>{text}</dd>
+                </div>
+            ))}
+        </dl>
     );
 }
 
@@ -113,7 +109,7 @@ export default function Slide4() {
                             <span>Work.</span>
                         </h2>
                         <p className="s4-subtitle">
-                            Eksplorasi lini masa pengembangan perangkat lunak dan aplikasi web fungsional yang dibangun dengan ketelitian tingkat tinggi.
+                            A few things I&apos;ve built and shipped.
                         </p>
                     </div>
                 </div>
@@ -143,7 +139,9 @@ export default function Slide4() {
                                         <span>{counts[prop.id] ?? 0}</span>
                                     </span>
                                 )}
-                                <span className="s4-card-cta">View project →</span>
+                                <span className="s4-card-cta">
+                                    {prop.domain ? "View project →" : "View case study →"}
+                                </span>
                             </button>
                         ))}
                     </div>
@@ -166,12 +164,14 @@ export default function Slide4() {
                                     type="button"
                                     className="s4-close"
                                     onClick={() => setActiveId(null)}
-                                    aria-label="Tutup"
+                                    aria-label="Close"
                                 >
                                     ✕
                                 </button>
 
-                                <p className="s4-panel-tag">Project Overview</p>
+                                <p className="s4-panel-tag">
+                                    {active.domain ? "Project Overview" : "Case Study"}
+                                </p>
                                 <h3 className="s4-panel-title">{active.name}</h3>
                                 <div className="s4-panel-stack">
                                     {active.stack.map((s) => (
@@ -182,6 +182,22 @@ export default function Slide4() {
                                 </div>
                                 <p className="s4-panel-readme">{active.readme}</p>
 
+                                {active.images && active.images.length > 0 && (
+                                    <div className="s4-panel-gallery">
+                                        {active.images.map((src, i) => (
+                                            // eslint-disable-next-line @next/next/no-img-element
+                                            <img
+                                                key={src}
+                                                src={src}
+                                                alt={`${active.name} screenshot ${i + 1}`}
+                                                loading="lazy"
+                                            />
+                                        ))}
+                                    </div>
+                                )}
+
+                                {active.caseStudy && <CaseStudyBlock project={active} />}
+
                                 <div className="s4-panel-actions">
                                     {ready && (
                                         <button
@@ -189,20 +205,42 @@ export default function Slide4() {
                                             className={`s4-like ${activeLiked ? "is-liked" : ""}`}
                                             onClick={() => toggle(active.id)}
                                             aria-pressed={activeLiked}
-                                            aria-label={activeLiked ? "Batal suka" : "Suka project ini"}
+                                            aria-label={activeLiked ? "Unlike this project" : "Like this project"}
                                         >
                                             <HeartWeb />
                                             <span>{counts[active.id] ?? 0}</span>
                                         </button>
                                     )}
-                                    <a
-                                        href={active.domain}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="s4-panel-link"
-                                    >
-                                        {active.domain.replace("https://", "")} ↗
-                                    </a>
+                                    {active.domain && (
+                                        <a
+                                            href={active.domain}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="s4-panel-link"
+                                        >
+                                            {active.domain.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗
+                                        </a>
+                                    )}
+                                    {active.repo && (
+                                        <a
+                                            href={active.repo}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="s4-panel-link"
+                                        >
+                                            Source code ↗
+                                        </a>
+                                    )}
+                                    {active.demoVideo && (
+                                        <a
+                                            href={active.demoVideo}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="s4-panel-link"
+                                        >
+                                            Watch demo ↗
+                                        </a>
+                                    )}
                                 </div>
                             </div>
                         )}
