@@ -52,6 +52,11 @@ const CONTACTS: ContactItem[] = [
     },
 ];
 
+// Kontak CV disembunyikan kalau file PDF-nya belum ada (lihat next.config.ts)
+const VISIBLE_CONTACTS = CONTACTS.filter(
+    (c) => c.icon !== "download" || process.env.NEXT_PUBLIC_HAS_CV === "1",
+);
+
 function Icon({ type }: { type: ContactIcon }) {
     switch (type) {
         case "wa":
@@ -359,7 +364,7 @@ export default function Slide6() {
                     </p>
 
                     <ul className="s6-contacts">
-                        {CONTACTS.map((c) => (
+                        {VISIBLE_CONTACTS.map((c) => (
                             <li key={c.label} className="s6-contact">
                                 <a
                                     href={c.href}

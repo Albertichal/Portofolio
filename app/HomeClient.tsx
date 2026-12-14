@@ -9,6 +9,9 @@ import Slide5 from './components/slides/Slide5/Slide5';
 import Slide6 from './components/slides/Slide6/Slide6';
 import { useStats } from './lib/stats';
 import type { Project } from './data/projects';
+
+// Diisi next.config.ts saat build: "1" kalau public/assets/cv-einstein.pdf ada
+const HAS_CV = process.env.NEXT_PUBLIC_HAS_CV === "1";
 import type { Certificate } from './data/certificates';
 
 // Bagian client halaman "/". Data proyek & sertifikat diambil di server
@@ -630,16 +633,19 @@ export default function HomeClient({ projects, certificates }: HomeClientProps) 
             A.K.A ALBERTICHAL
           </div>
           <p className="lede">I build AI agents and automation pipelines that turn ideas into working products.</p>
-          {/* Tombol kecil di bawah caption (GitHub ada di slide kontak). .copy pointer-events: none, jadi tombol
+          {/* Tombol CV hanya tampil kalau file PDF-nya ada (lihat next.config.ts).
+              Tombol kecil di bawah caption (GitHub ada di slide kontak). .copy pointer-events: none, jadi tombol
               ini menyalakan pointer-events sendiri (lihat .hero-actions di globals.css) */}
-          <div className="hero-actions">
-            <a className="hero-btn" href="/assets/cv-einstein.pdf" download="Einstein-Yudhistira-CV.pdf">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Download CV
-            </a>
-          </div>
+          {HAS_CV && (
+            <div className="hero-actions">
+              <a className="hero-btn" href="/assets/cv-einstein.pdf" download="Einstein-Yudhistira-CV.pdf">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Download CV
+              </a>
+            </div>
+          )}
         </div>
 
         <div className="interactive-corner c-tr" title="Drag me!">
