@@ -1,21 +1,18 @@
 /**
- * Data proyek bersama. Dipakai Slide 4 (kartu + panel) dan Slide 2 (angka
- * "Projects shipped" = PROJECTS.length, jadi tidak perlu diubah manual).
+ * Data proyek CADANGAN (fallback).
  *
- * CARA MENAMBAH PROYEK
- * 1. Tambahkan objek baru ke array PROJECTS di bawah. Teks yang tampil ke
- *    pengunjung WAJIB bahasa Inggris.
- * 2. `id` harus unik, huruf kecil tanpa spasi (mis. "piter-dashboard").
- * 3. Field opsional:
- *    - domain    : URL live. Kalau ada, panel menampilkan link ke situsnya.
- *    - repo      : URL repo GitHub.
- *    - demoVideo : URL video demo (YouTube, mp4, dll.), tampil sebagai link.
- *    - images    : path gambar di public/, mis. ["/assets/projects/x-1.webp"].
- *    - caseStudy : { problem, solution, result }. Proyek TANPA domain
- *                  menampilkan tombol "View case study" yang membuka panel ini.
- * 4. PENGINGAT SUPABASE: id baru harus ditambahkan juga ke whitelist di fungsi
- *    SQL `toggle_like` di Supabase. Kalau tidak, tombol like proyek itu gagal
- *    (UI otomatis rollback, tapi like tidak tersimpan).
+ * Sumber utama sekarang tabel `projects` di Supabase (lihat docs/CONTENT.md):
+ * tambah/sembunyikan/urutkan proyek lewat dashboard Supabase, tanpa deploy.
+ * Array di bawah dipakai kalau env Supabase kosong, query gagal, atau tabel
+ * kosong, jadi Slide 4 tidak pernah kosong. Samakan isinya dengan seed di
+ * supabase/migrations/ kalau mengubah proyek yang ada di sini.
+ *
+ * Field (teks yang tampil WAJIB bahasa Inggris):
+ *   - id        : unik, huruf kecil tanpa spasi (mis. "piter-dashboard").
+ *                 Like divalidasi terhadap tabel projects, tidak perlu whitelist SQL lagi.
+ *   - domain    : URL live. Tanpa domain -> tombol "View case study".
+ *   - repo, demoVideo, images : opsional.
+ *   - caseStudy : { problem, solution, result } (kolom case_* di Supabase).
  */
 
 export type CaseStudy = {

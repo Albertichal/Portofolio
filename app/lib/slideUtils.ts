@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore, type RefObject } from "react";
 
 /**
  * Menyesuaikan ukuran judul slide dengan lebar layar (cara yang sama seperti
- * fitHeadline di page.tsx), jadi ukurannya tetap pas walau font display
+ * fitHeadline di HomeClient.tsx), jadi ukurannya tetap pas walau font display
  * belum termuat / berbeda.
  * Atur angka di bawah kalau mau lebih kecil/besar.
  */

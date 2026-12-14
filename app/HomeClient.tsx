@@ -8,8 +8,17 @@ import Slide4 from './components/slides/Slide4/Slide4';
 import Slide5 from './components/slides/Slide5/Slide5';
 import Slide6 from './components/slides/Slide6/Slide6';
 import { useStats } from './lib/stats';
+import type { Project } from './data/projects';
+import type { Certificate } from './data/certificates';
 
-export default function Home() {
+// Bagian client halaman "/". Data proyek & sertifikat diambil di server
+// (app/page.tsx, revalidate 60 detik) lalu dikirim lewat props.
+type HomeClientProps = {
+  projects: Project[];
+  certificates: Certificate[];
+};
+
+export default function HomeClient({ projects, certificates }: HomeClientProps) {
   const stats = useStats();
   useEffect(() => {
     let alive = true; // false saat komponen unmount (aman untuk React Strict Mode)
@@ -676,10 +685,10 @@ export default function Home() {
         </div>
       </main>
       <div className="hero-dwell" aria-hidden="true" />
-      <div id="slide2"><Slide2 /></div>
+      <div id="slide2"><Slide2 projectCount={projects.length} /></div>
       <div id="slide3"><Slide3 /></div>
-      <div id="slide4"><Slide4 /></div>
-      <div id="slide5"><Slide5 /></div>
+      <div id="slide4"><Slide4 projects={projects} /></div>
+      <div id="slide5"><Slide5 certificates={certificates} /></div>
       <div id="slide6"><Slide6 /></div>
     </>
   );

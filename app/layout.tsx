@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 const TITLE = "M. Einstein Yudhistira — Software Engineer, AI Automation";
-// samakan dengan caption hero di page.tsx
+// samakan dengan caption hero di HomeClient.tsx
 const DESCRIPTION =
   "I build AI agents and automation pipelines that turn ideas into working products.";
 // gambar 1200x630 di public/og-image.jpg (dibuat dari foto + logo)
