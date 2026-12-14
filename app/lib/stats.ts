@@ -16,7 +16,6 @@ const supabase: SupabaseClient | null =
     : null;
 
 // likes/mine = proyek (nama lama dipertahankan); certificate_* = sertifikat.
-// Kolom certificate_* baru ada setelah migrasi supabase/migrations/ dijalankan.
 export type Stats = {
   views: number;
   likes: Record<string, number>;
@@ -29,14 +28,14 @@ export type LikeType = "project" | "certificate";
 
 type ToggleRow = { liked: boolean; total: number | string };
 
-// RPC baru toggle_item_like (proyek + sertifikat). Kalau migrasi belum dijalankan
-// (fungsi belum ada), like proyek jatuh ke RPC lama toggle_like.
+// Satu RPC per jenis, bentuknya sama: (id, visitor uuid) -> { liked, total }.
+// Lihat supabase/migrations/20261214000000_content_and_certificate_likes.sql
 async function rpcToggle(client: SupabaseClient, type: LikeType, id: string): Promise<ToggleRow> {
   const visitor = getVisitorId();
-  let { data, error } = await client.rpc("toggle_item_like", { p_type: type, p_id: id, p_visitor: visitor });
-  if (error && type === "project" && error.code === "PGRST202") {
-    ({ data, error } = await client.rpc("toggle_like", { p_project: id, p_visitor: visitor }));
-  }
+  const { data, error } =
+    type === "certificate"
+      ? await client.rpc("toggle_certificate_like", { p_certificate: id, p_visitor: visitor })
+      : await client.rpc("toggle_like", { p_project: id, p_visitor: visitor });
   if (error) throw error;
   const row = (Array.isArray(data) ? data[0] : data) as ToggleRow | undefined;
   if (!row) throw new Error("empty toggle result");
