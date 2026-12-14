@@ -8,7 +8,8 @@ const NAV_ITEMS = [
     { id: "slide2", label: "Journey" },
     { id: "slide3", label: "Timeline" },
     { id: "slide4", label: "Work" },
-    { id: "slide5", label: "Contact" },
+    { id: "slide5", label: "Certificates" },
+    { id: "slide6", label: "Contact" },
 ];
 
 /* Tinggi elemen di alur dokumen (tidak terpengaruh efek sticky) */
@@ -87,7 +88,7 @@ export default function Header({ views = null }: HeaderProps) {
         <>
             <header className="site-header">
                 {views !== null && (
-                    <div className="site-views" aria-label={`${views} kali dibaca`}>
+                    <div className="site-views" aria-label={`${views} views`}>
                         <EyeIcon />
                         <span className="site-views-count">{views}</span>
                     </div>
@@ -99,7 +100,7 @@ export default function Header({ views = null }: HeaderProps) {
                     onClick={() => setOpen((v) => !v)}
                     aria-expanded={open}
                     aria-controls="site-nav"
-                    aria-label={open ? "Tutup menu" : "Buka menu"}
+                    aria-label={open ? "Close menu" : "Open menu"}
                 >
                     <span />
                     <span />

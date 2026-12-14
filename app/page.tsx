@@ -6,6 +6,7 @@ import Slide2 from './components/slides/Slide2/Slide2';
 import Slide3 from './components/slides/Slide3/Slide3';
 import Slide4 from './components/slides/Slide4/Slide4';
 import Slide5 from './components/slides/Slide5/Slide5';
+import Slide6 from './components/slides/Slide6/Slide6';
 import { useStats } from './lib/stats';
 
 export default function Home() {
@@ -685,6 +686,7 @@ export default function Home() {
       <div id="slide3"><Slide3 /></div>
       <div id="slide4"><Slide4 /></div>
       <div id="slide5"><Slide5 /></div>
+      <div id="slide6"><Slide6 /></div>
     </>
   );
 }
