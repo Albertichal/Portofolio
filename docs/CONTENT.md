@@ -12,25 +12,25 @@ All visitor-facing text (names, titles, descriptions) must be in **English**.
 
 ---
 
-## 1. One-time setup: run the migration
+## 1. Database setup (already done on 2026-12-14)
 
-1. Open Supabase → your project → **SQL Editor** → **New query**.
-2. Paste the whole content of
-   `supabase/migrations/20261214000000_content_and_item_likes.sql` and click **Run**.
-3. Check the **Results/Messages** output. You should see notices such as
-   `Copied N project like(s) from public.<old table>` and `Renamed get_stats(...) to get_stats_legacy`.
-   If no "Copied" line appears, your old likes were not found automatically (see
-   *Troubleshooting* below). Nothing is deleted either way.
+The migration `supabase/migrations/20261214000000_content_and_certificate_likes.sql`
+has already been run on the production database. You only need it again for a new
+Supabase project (SQL Editor → paste the file → **Run**; it is safe to run twice).
 
-The migration:
+What it adds on top of the original stats system (`views`, `likes`, `counters`,
+`register_view`, `get_stats`, `toggle_like`):
 
-- creates the tables `projects` and `certificates` (public can only read published rows),
-- seeds the two current projects (`albertichal`, `altrack`),
-- creates the public storage buckets `certificates` and `projects` (public read only, max 5 MB, images only),
-- moves likes to a new table `item_likes` that supports projects **and** certificates,
-- keeps `register_view` as is, and keeps the old `get_stats` / `toggle_like` as `*_legacy`.
+- tables `projects` and `certificates` (the public can only read rows with `is_published = true`),
+- the two existing projects as seed rows (`albertichal`, `altrack`),
+- public storage buckets `certificates` and `projects` (images only, max 5 MB; files open by public URL, the bucket cannot be listed),
+- table `certificate_likes`, the same shape as `likes`, plus RPC `toggle_certificate_like`,
+- `toggle_like` now accepts any published id in `projects` (instead of a hard-coded list),
+- `get_stats` also returns `certificate_likes` and `certificate_mine`. Views stay one counter for the whole site.
 
-It is safe to run again (`IF NOT EXISTS`, `CREATE OR REPLACE`, `ON CONFLICT DO NOTHING`).
+Backups taken right before the migration live in `supabase/backup/`
+(`20261214_functions_before.sql` = old function definitions; the table dump
+`20261214_data_before.sql` stays local and is not committed because the repo is public).
 
 ---
 
@@ -94,10 +94,6 @@ by `created_at`). Leaving gaps (10, 20, 30, ...) makes it easy to slot an item i
 - **A new item does not show up:** wait a minute and reload. Check `is_published = true`.
   For projects, the site falls back to the static list if the `projects` table is empty.
 - **The certificate image is broken:** make sure the bucket is public and that the URL contains `/object/public/`.
-- **Old likes were not copied:** run `select pg_get_functiondef('public.toggle_like_legacy'::regproc);`
-  to see which table the old function wrote to, then copy its rows by hand, for example:
-  ```sql
-  insert into public.item_likes (item_type, item_id, visitor_id)
-  select 'project', <project column>::text, <visitor column>::text from public.<old table>
-  on conflict do nothing;
-  ```
+- **Liking fails with "invalid project/certificate":** the id is missing in the table or `is_published` is `false`.
+- **Undo the migration:** run `supabase/backup/20261214_functions_before.sql` to restore the old functions.
+  The new tables can stay; they do not affect the old functions.

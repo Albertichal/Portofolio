@@ -165,8 +165,8 @@ visitors with an anonymous UUID stored in `localStorage` (`visitor_id`).
 |---|---|
 | `register_view(p_visitor)` | Records a visit (once per visitor) |
 | `get_stats(p_visitor)` | Returns `{ views, likes, mine, certificate_likes, certificate_mine }` |
-| `toggle_item_like(p_type, p_id, p_visitor)` | Toggles a like on a `project` or `certificate`, returns `{ liked, total }` |
-| `toggle_like(p_project, p_visitor)` | Old name, projects only (kept for older clients) |
+| `toggle_like(p_project, p_visitor)` | Toggles a project like (id must be a published row in `projects`), returns `{ liked, total }` |
+| `toggle_certificate_like(p_certificate, p_visitor)` | Same as above, for certificates |
 
 The SQL lives in `supabase/migrations/`; see [`docs/CONTENT.md`](docs/CONTENT.md) for how to run it.
 
